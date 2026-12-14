@@ -94,7 +94,6 @@ export class ThrowableObject extends MoveableObject {
      */
     animate() {
         let splashIndex = 0;
-
         this.animateInterval = setInterval(() => {
             if (this.throwBottleAir && !this.bottleSplashed) {
                 this.playAnimation(ImageHub.SALSA_BOTTLE.rotation);

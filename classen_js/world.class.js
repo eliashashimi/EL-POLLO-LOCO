@@ -2,8 +2,6 @@ import { addLevel1 } from "../levels/level1.js";
 import { AudioHub } from "./audio-hub.class.js";
 import { Character } from "./character.class.js";
 import { Chicken } from "./chicken.class.js";
-import { CollectableBottles } from "./collectable-bottles.class.js";
-import { CollectableCoins } from "./collectable-coins.class.js";
 import { Endboss } from "./endboss.class.js";
 import { ImageHub } from "./image-hub.class.js";
 import { IntervalHub } from "./interval-hub.class.js";
@@ -37,9 +35,9 @@ export class World {
     statusbar = {};
     throwableObjects = [];
     isThrowing = false;
-    maxWitdh;
+    maxWidth;
     maxCameraPos;
-    istDestroyed = false;
+    isDestroyed = false;
 
     /**
      * Creates a game world and starts its render and update loops.
@@ -79,6 +77,10 @@ export class World {
         }, 1000 / 5);
     }
 
+    /**
+     * Marks this world as destroyed so its render loop stops scheduling new frames.
+     * @returns {void}
+     */
     destroy() {
         clearInterval(this.collision);
     }
@@ -249,7 +251,6 @@ export class World {
      */
     executeEnemyDead(enemy) {
         this.character.isImmuneAfterKill = true;
-        // enemy.isDeadEnemy = true;
         enemy.energy = 0;
 
         const deadImg = enemy instanceof Chicken ? ImageHub.CHICKEN.dead : ImageHub.SMALLCHICKEN.dead;
@@ -311,7 +312,7 @@ export class World {
      * @returns {void}
      */
     draw() {
-        if (this.istDestroyed) return;
+        if (this.isDestroyed) return;
         this.ctx.clearRect(0, 0, World.canvas.width, World.canvas.height);
         if (this.character) World.camera_x = -this.character.x + 100;
         if (World.camera_x > 0) World.camera_x = 0;
