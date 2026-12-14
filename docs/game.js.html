@@ -37,6 +37,8 @@ let canvas;
 let isPaused;
 let globalVolume = 0.4;
 let highGraphics = true;
+const savedMuted = localStorage.getItem("elPolloLoco_muted");
+AudioHub.IS_MUTED = savedMuted !== null ? savedMuted === "true" : true;
 const volumeSlider = document.getElementById("volume-slider");
 const volumeValue = document.getElementById("volume-value");
 const btnGraphics = document.getElementById("btn-graphics");
@@ -124,15 +126,6 @@ function hideEndScreens() {
 }
 
 /**
- * Restores the persisted mute state from localStorage (muted by default).
- * @returns {void}
- */
-function loadMutedState() {
-    const savedMuted = localStorage.getItem("elPolloLoco_muted");
-    AudioHub.IS_MUTED = savedMuted !== null ? savedMuted === "true" : true;
-}
-
-/**
  * Initializes the muted startup state, restores volume, and refreshes the UI.
  * @returns {void}
  */
@@ -186,65 +179,35 @@ function updateMuteIcons() {
     }
 }
 
-/**
- * Registers the input listener of the volume slider.
- * @returns {void}
- */
-function initVolumeSlider() {
-    if (volumeSlider) volumeSlider.addEventListener("input", onVolumeInput);
-}
-
-/**
- * Applies the slider value to the volume state, UI, storage, and all sounds.
- * @param {Event} e Input event of the volume slider.
- * @returns {void}
- */
-function onVolumeInput(e) {
-    const sliderVal = e.target.value;
-    globalVolume = sliderVal / 100;
-    if (volumeValue) volumeValue.innerText = sliderVal + "%";
-    localStorage.setItem("elPolloLoco_volume", globalVolume);
-    AudioHub.ALL_SOUNDS.forEach((sound) => {
-        sound.file.volume = globalVolume;
+if (volumeSlider) {
+    volumeSlider.addEventListener("input", (e) => {
+        const sliderVal = e.target.value;
+        globalVolume = sliderVal / 100;
+        if (volumeValue) volumeValue.innerText = sliderVal + "%";
+        localStorage.setItem("elPolloLoco_volume", globalVolume);
+        AudioHub.ALL_SOUNDS.forEach((sound) => {
+            sound.file.volume = globalVolume;
+        });
+        if (sliderVal == 0 &amp;&amp; !AudioHub.IS_MUTED) {
+            toggleMute();
+        } else if (sliderVal > 0 &amp;&amp; AudioHub.IS_MUTED) {
+            toggleMute();
+        }
     });
-    syncMuteWithVolume(sliderVal);
 }
 
-/**
- * Toggles mute when the slider reaches 0 or rises above 0 while muted.
- * @param {number|string} sliderVal Current slider value (0-100).
- * @returns {void}
- */
-function syncMuteWithVolume(sliderVal) {
-    if (sliderVal == 0 &amp;&amp; !AudioHub.IS_MUTED) {
-        toggleMute();
-    } else if (sliderVal > 0 &amp;&amp; AudioHub.IS_MUTED) {
-        toggleMute();
-    }
-}
-
-/**
- * Registers the click listener of the graphics quality button.
- * @returns {void}
- */
-function initGraphicsButton() {
-    if (btnGraphics) btnGraphics.addEventListener("click", toggleGraphics);
-}
-
-/**
- * Toggles between high and low graphics quality and updates the button.
- * @returns {void}
- */
-function toggleGraphics() {
-    highGraphics = !highGraphics;
-    window.isLowGraphics = !highGraphics;
-    if (highGraphics) {
-        btnGraphics.innerText = "Qualität: Hoch";
-        btnGraphics.style.color = "#ffffff";
-    } else {
-        btnGraphics.innerText = "Qualität: Niedrig";
-        btnGraphics.style.color = "#ff9800";
-    }
+if (btnGraphics) {
+    btnGraphics.addEventListener("click", () => {
+        highGraphics = !highGraphics;
+        window.isLowGraphics = !highGraphics;
+        if (highGraphics) {
+            btnGraphics.innerText = "Qualität: Hoch";
+            btnGraphics.style.color = "#ffffff";
+        } else {
+            btnGraphics.innerText = "Qualität: Niedrig";
+            btnGraphics.style.color = "#ff9800";
+        }
+    });
 }
 
 /**
@@ -262,6 +225,10 @@ function togglePause() {
         if (pauseScreen) pauseScreen.classList.add("d-none");
         if (!AudioHub.IS_MUTED) AudioHub.PLAY_ONE(AudioHub.BACKGROUND_MUSIC, true);
     }
+}
+
+if (btnStart) {
+    btnStart.addEventListener("click", startNewGame);
 }
 
 /**
@@ -322,45 +289,17 @@ function updateControlInstructions(isMobile) {
     }
 }
 
-/**
- * Registers the click listeners of all home buttons.
- * @returns {void}
- */
-function initHomeButtons() {
-    document.querySelectorAll(".btn-home").forEach((btn) => {
-        btn.addEventListener("click", onHomeClick);
+document.querySelectorAll(".btn-home").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        if (ingameControls) ingameControls.classList.add("d-none");
+        if (pauseScreen) pauseScreen.classList.add("d-none");
+        backToHome();
     });
-}
+});
 
-/**
- * Hides in-game overlays and returns to the landing page.
- * @returns {void}
- */
-function onHomeClick() {
-    if (ingameControls) ingameControls.classList.add("d-none");
-    if (pauseScreen) pauseScreen.classList.add("d-none");
-    backToHome();
-}
-
-/**
- * Registers the click listeners of all restart buttons.
- * @returns {void}
- */
-function initRestartButtons() {
-    document.querySelectorAll(".btn-restart").forEach((btn) => {
-        btn.addEventListener("click", startNewGame);
-    });
-}
-
-/**
- * Registers the click listeners of the in-game pause, resume, and mute buttons.
- * @returns {void}
- */
-function initIngameButtons() {
-    if (btnInGamePause) btnInGamePause.addEventListener("click", togglePause);
-    if (btnResume) btnResume.addEventListener("click", togglePause);
-    if (btnInGameMute) btnInGameMute.addEventListener("click", toggleMute);
-}
+if (btnInGamePause) btnInGamePause.addEventListener("click", togglePause);
+if (btnResume) btnResume.addEventListener("click", togglePause);
+if (btnInGameMute) btnInGameMute.addEventListener("click", toggleMute);
 
 /**
  * Connects a touch control element to one shared keyboard state.
@@ -408,16 +347,10 @@ function bindTouchEnd(btn, keyboardKey) {
     });
 }
 
-/**
- * Binds all virtual touch buttons to their keyboard states.
- * @returns {void}
- */
-function initTouchControls() {
-    bindTouchButton("touch-left", "LEFT");
-    bindTouchButton("touch-right", "RIGHT");
-    bindTouchButton("touch-jump", "UP");
-    bindTouchButton("touch-throw", "Space");
-}
+bindTouchButton("touch-left", "LEFT");
+bindTouchButton("touch-right", "RIGHT");
+bindTouchButton("touch-jump", "UP");
+bindTouchButton("touch-throw", "Space");
 
 /**
  * Toggles persisted mute state and synchronizes playback and controls.
@@ -471,105 +404,64 @@ window.showGameWin = function () {
     checkIsMobile();
 };
 
-/**
- * Hides one screen and shows another.
- * @param {HTMLElement} hideEl Screen element to hide.
- * @param {HTMLElement} showEl Screen element to show.
- * @returns {void}
- */
-function switchScreen(hideEl, showEl) {
-    hideEl.classList.add("d-none");
-    showEl.classList.remove("d-none");
+btnSettings.addEventListener("click", () => {
+    landingPage.classList.add("d-none");
+    settingsScreen.classList.remove("d-none");
+});
+
+btnSettingsBack.addEventListener("click", () => {
+    settingsScreen.classList.add("d-none");
+    landingPage.classList.remove("d-none");
+});
+
+btnHowTo.addEventListener("click", () => {
+    settingsScreen.classList.add("d-none");
+    howtoScreen.classList.remove("d-none");
+});
+
+btnHowToBack.addEventListener("click", () => {
+    howtoScreen.classList.add("d-none");
+    settingsScreen.classList.remove("d-none");
+});
+
+if (btnImpressum &amp;&amp; impressumScreen &amp;&amp; settingsScreen) {
+    btnImpressum.addEventListener("click", () => {
+        settingsScreen.classList.add("d-none");
+        impressumScreen.classList.remove("d-none");
+    });
 }
 
-/**
- * Registers the navigation between the impressum and settings screens.
- * @returns {void}
- */
-function initImpressumNavigation() {
-    if (btnImpressum &amp;&amp; impressumScreen &amp;&amp; settingsScreen) {
-        btnImpressum.addEventListener("click", () => switchScreen(settingsScreen, impressumScreen));
-    }
-    if (btnImpressumBack &amp;&amp; impressumScreen &amp;&amp; settingsScreen) {
-        btnImpressumBack.addEventListener("click", () => switchScreen(impressumScreen, settingsScreen));
-    }
+if (btnImpressumBack &amp;&amp; impressumScreen &amp;&amp; settingsScreen) {
+    btnImpressumBack.addEventListener("click", () => {
+        impressumScreen.classList.add("d-none");
+        settingsScreen.classList.remove("d-none");
+    });
 }
 
-/**
- * Registers the start, settings, how-to, and mute buttons plus the impressum navigation.
- * @returns {void}
- */
-function initMenuNavigation() {
-    if (btnStart) btnStart.addEventListener("click", startNewGame);
-    btnSettings.addEventListener("click", () => switchScreen(landingPage, settingsScreen));
-    btnSettingsBack.addEventListener("click", () => switchScreen(settingsScreen, landingPage));
-    btnHowTo.addEventListener("click", () => switchScreen(settingsScreen, howtoScreen));
-    btnHowToBack.addEventListener("click", () => switchScreen(howtoScreen, settingsScreen));
-    btnMute.addEventListener("click", toggleMute);
-    initImpressumNavigation();
-}
+btnMute.addEventListener("click", toggleMute);
 
-/**
- * Sets a keyboard state flag for a pressed or released key.
- * @param {string} code Keyboard event code (e.g. "ArrowLeft", "Space").
- * @param {boolean} isPressed True on keydown, false on keyup.
- * @returns {void}
- */
-function setKeyState(code, isPressed) {
-    if (code === "ArrowRight") Keyboard.RIGHT = isPressed;
-    if (code === "ArrowLeft") Keyboard.LEFT = isPressed;
-    if (code === "ArrowUp") Keyboard.UP = isPressed;
-    if (code === "Space") Keyboard.Space = isPressed;
-}
-
-/**
- * Handles key presses while a game is running and not paused.
- * @param {KeyboardEvent} e Keydown event.
- * @returns {void}
- */
-function onKeyDown(e) {
+window.addEventListener("keydown", (e) => {
     if (!world || isPaused) return;
-    setKeyState(e.code, true);
-}
+    if (e.code == "ArrowRight") Keyboard.RIGHT = true;
+    if (e.code == "ArrowLeft") Keyboard.LEFT = true;
+    if (e.code == "ArrowUp") Keyboard.UP = true;
+    if (e.code == "Space") Keyboard.Space = true;
+});
 
-/**
- * Handles key releases while a game is running.
- * @param {KeyboardEvent} e Keyup event.
- * @returns {void}
- */
-function onKeyUp(e) {
+window.addEventListener("keyup", (e) => {
     if (!world) return;
-    setKeyState(e.code, false);
-}
+    if (e.code == "ArrowRight") Keyboard.RIGHT = false;
+    if (e.code == "ArrowLeft") Keyboard.LEFT = false;
+    if (e.code == "ArrowUp") Keyboard.UP = false;
+    if (e.code == "Space") Keyboard.Space = false;
+});
 
-/**
- * Registers the global keydown and keyup listeners.
- * @returns {void}
- */
-function initKeyboardControls() {
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-}
+document.querySelectorAll(".btn-restart").forEach((btn) => {
+    btn.addEventListener("click", startNewGame);
+});
 
-/**
- * Initializes audio, instructions, and registers all event listeners.
- * @returns {void}
- */
-function initApp() {
-    loadMutedState();
-    initAudioSettings();
-    updateControlInstructions(isMobileDevice());
-    initVolumeSlider();
-    initGraphicsButton();
-    initMenuNavigation();
-    initIngameButtons();
-    initHomeButtons();
-    initRestartButtons();
-    initTouchControls();
-    initKeyboardControls();
-}
-
-initApp();
+initAudioSettings();
+updateControlInstructions(isMobileDevice());
 </code></pre>
         </article>
     </section>
@@ -580,13 +472,13 @@ initApp();
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#backToHome">backToHome</a></li><li><a href="global.html#bindTouchButton">bindTouchButton</a></li><li><a href="global.html#bindTouchEnd">bindTouchEnd</a></li><li><a href="global.html#bindTouchStart">bindTouchStart</a></li><li><a href="global.html#checkIsMobile">checkIsMobile</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#hideEndScreens">hideEndScreens</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#initApp">initApp</a></li><li><a href="global.html#initAudioSettings">initAudioSettings</a></li><li><a href="global.html#initGraphicsButton">initGraphicsButton</a></li><li><a href="global.html#initHomeButtons">initHomeButtons</a></li><li><a href="global.html#initImpressumNavigation">initImpressumNavigation</a></li><li><a href="global.html#initIngameButtons">initIngameButtons</a></li><li><a href="global.html#initKeyboardControls">initKeyboardControls</a></li><li><a href="global.html#initMenuNavigation">initMenuNavigation</a></li><li><a href="global.html#initRestartButtons">initRestartButtons</a></li><li><a href="global.html#initTouchControls">initTouchControls</a></li><li><a href="global.html#initVolumeSlider">initVolumeSlider</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#isMobileDevice">isMobileDevice</a></li><li><a href="global.html#loadMutedState">loadMutedState</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li><li><a href="global.html#onHomeClick">onHomeClick</a></li><li><a href="global.html#onKeyDown">onKeyDown</a></li><li><a href="global.html#onKeyUp">onKeyUp</a></li><li><a href="global.html#onVolumeInput">onVolumeInput</a></li><li><a href="global.html#preventDoubleTapZoom">preventDoubleTapZoom</a></li><li><a href="global.html#preventMultiTouchZoom">preventMultiTouchZoom</a></li><li><a href="global.html#setKeyState">setKeyState</a></li><li><a href="global.html#startNewGame">startNewGame</a></li><li><a href="global.html#switchScreen">switchScreen</a></li><li><a href="global.html#syncMuteWithVolume">syncMuteWithVolume</a></li><li><a href="global.html#toggleGraphics">toggleGraphics</a></li><li><a href="global.html#toggleMute">toggleMute</a></li><li><a href="global.html#togglePause">togglePause</a></li><li><a href="global.html#updateControlInstructions">updateControlInstructions</a></li><li><a href="global.html#updateMuteAudio">updateMuteAudio</a></li><li><a href="global.html#updateMuteButtonUI">updateMuteButtonUI</a></li><li><a href="global.html#updateMuteIcons">updateMuteIcons</a></li><li><a href="global.html#zoomLock">zoomLock</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#backToHome">backToHome</a></li><li><a href="global.html#bindTouchButton">bindTouchButton</a></li><li><a href="global.html#bindTouchEnd">bindTouchEnd</a></li><li><a href="global.html#bindTouchStart">bindTouchStart</a></li><li><a href="global.html#checkIsMobile">checkIsMobile</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#hideEndScreens">hideEndScreens</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#initAudioSettings">initAudioSettings</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#isMobileDevice">isMobileDevice</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li><li><a href="global.html#preventDoubleTapZoom">preventDoubleTapZoom</a></li><li><a href="global.html#preventMultiTouchZoom">preventMultiTouchZoom</a></li><li><a href="global.html#startNewGame">startNewGame</a></li><li><a href="global.html#toggleMute">toggleMute</a></li><li><a href="global.html#togglePause">togglePause</a></li><li><a href="global.html#updateControlInstructions">updateControlInstructions</a></li><li><a href="global.html#updateMuteAudio">updateMuteAudio</a></li><li><a href="global.html#updateMuteButtonUI">updateMuteButtonUI</a></li><li><a href="global.html#updateMuteIcons">updateMuteIcons</a></li><li><a href="global.html#zoomLock">zoomLock</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Nov 18 2026 22:03:25 GMT+0100 (Mitteleuropäische Normalzeit)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Mon Dec 14 2026 21:12:26 GMT+0100 (Mitteleuropäische Normalzeit)
 </footer>
 
 <script> prettyPrint(); </script>
