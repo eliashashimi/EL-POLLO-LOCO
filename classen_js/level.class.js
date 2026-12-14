@@ -3,7 +3,9 @@ import { Cloud } from "./cloud.class.js";
 import { ImageHub } from "./image-hub.class.js";
 import { World } from "./world.class.js";
 
-/** Complete level definition containing actors, collectibles, and background layers. */
+/**
+ * Complete level definition containing actors, collectibles, and background layers.
+ */
 export class Level {
     chickens;
     endboss;
@@ -17,7 +19,7 @@ export class Level {
     /**
      * Creates a level and populates its repeating background.
      * @param {number} sections Number of background sections.
-     * @param {Chicken[]} chickens Regular and small enemies.
+     * @param {Array<Chicken|SmallChicken>} chickens Regular and small enemies.
      * @param {Endboss} endboss Level boss.
      * @param {CollectableCoins[]} collectableCoins Coins in the level.
      * @param {CollectableBottles[]} collectableBottles Bottles in the level.
@@ -32,7 +34,10 @@ export class Level {
         this.addBg();
     }
 
-    /** Creates the alternating background and cloud layers for all sections. */
+    /**
+     * Creates the alternating background and cloud layers for all sections.
+     * @returns {void}
+     */
     addBg() {
         for (let i = 0; i < this.sections; i++) {
             const bgThree = ImageHub.BACKGROUND_OBJECT.backgroundThree[i % 2];

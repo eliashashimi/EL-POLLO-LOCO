@@ -33,7 +33,8 @@ import { Keyboard } from "./keyboard.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 import { World } from "./world.class.js";
 
-/** Main player character with input handling, physics, animation, and audio.
+/**
+ * Main player character with input handling, physics, animation, and audio.
  * @extends MoveableObject
  */
 export class Character extends MoveableObject {
@@ -48,7 +49,9 @@ export class Character extends MoveableObject {
     gameOverTriggered = false;
     isMoving = false;
 
-    /** Loads all player animations and starts physics and animation processing. */
+    /**
+     * Loads all player animations and starts physics and animation processing.
+     */
     constructor() {
         super().loadImage(ImageHub.PEPE.idle[0]);
         this.loadImages(ImageHub.PEPE.idle);
@@ -63,7 +66,10 @@ export class Character extends MoveableObject {
         this.lastMove = new Date().getTime();
     }
 
-    /** Starts the player update loop and throttles graphic updates. */
+    /**
+     * Starts the player update loop and throttles graphic updates.
+     * @returns {void}
+     */
     animate() {
         IntervalHub.startInterval(() => {
             this.handlePhysics();
@@ -74,14 +80,20 @@ export class Character extends MoveableObject {
         }, 1000 / 60);
     }
 
-    /** Updates movement input while respecting pause and game-over state. */
+    /**
+     * Updates the moving state and processes movement input unless the game is paused or over.
+     * @returns {void}
+     */
     handlePhysics() {
         if (window.isGamePaused || window.isGameOver) return;
         this.isMoving = (Keyboard.RIGHT || Keyboard.LEFT) &amp;&amp; !this.isDead() &amp;&amp; !this.isAboveGround();
         if (!this.isDead()) this.checkMovementInput();
     }
 
-    /** Dispatches the currently pressed movement and jump controls. */
+    /**
+     * Dispatches the currently pressed movement and jump controls.
+     * @returns {void}
+     */
     checkMovementInput() {
         this.ifKeyboardRight();
         this.ifKeyboardLeft();
@@ -89,7 +101,10 @@ export class Character extends MoveableObject {
         this.ifKeyboardUp();
     }
 
-    /** Moves right while the player remains within the level boundary. */
+    /**
+     * Moves right while the player remains within the level boundary.
+     * @returns {void}
+     */
     ifKeyboardRight() {
         if (Keyboard.RIGHT &amp;&amp; this.x &lt; this.xEnd) {
             this.moveRight();
@@ -97,7 +112,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Moves left while the player remains within the level boundary. */
+    /**
+     * Moves left while the player remains within the level boundary.
+     * @returns {void}
+     */
     ifKeyboardLeft() {
         if (Keyboard.LEFT &amp;&amp; this.x > 0) {
             this.x -= this.speed;
@@ -106,7 +124,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Starts or stops running audio according to horizontal movement. */
+    /**
+     * Starts or stops running audio according to horizontal movement.
+     * @returns {void}
+     */
     ifIsMoving() {
         const isMoving = Keyboard.RIGHT || Keyboard.LEFT;
         if (isMoving &amp;&amp; !this.isAboveGround() &amp;&amp; !this.isDead()) {
@@ -120,7 +141,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Starts a jump when the up control is pressed on the ground. */
+    /**
+     * Starts a jump when the up control is pressed on the ground.
+     * @returns {void}
+     */
     ifKeyboardUp() {
         if (Keyboard.UP &amp;&amp; !this.isAboveGround()) {
             this.jump();
@@ -130,7 +154,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Selects the visual and sound state for the current player condition. */
+    /**
+     * Selects animation and sound for the current player state; skipped while paused or after game over.
+     * @returns {void}
+     */
     handleGraphics() {
         if (window.isGamePaused || window.isGameOver) return;
         this.handleSnoringSound();
@@ -142,13 +169,19 @@ export class Character extends MoveableObject {
         this.handleAnimations();
     }
 
-    /** Chooses idle or long-idle animation based on inactivity duration. */
+    /**
+     * Chooses idle or long-idle animation based on inactivity duration.
+     * @returns {void}
+     */
     handleAnimations() {
         if (this.isSleeping() &amp;&amp; this.slowerAnimation % 5 === 0) this.playAnimation(ImageHub.PEPE.longIdle);
         if (!this.isSleeping() &amp;&amp; this.slowerAnimation % 3 === 0) this.playAnimation(ImageHub.PEPE.idle);
     }
 
-    /** Plays the death sequence and schedules the game-over screen once. */
+    /**
+     * Plays the death sequence and schedules the game-over screen once.
+     * @returns {void}
+     */
     handleDeath() {
         this.playAnimation(ImageHub.PEPE.dead);
         AudioHub.STOP_ONE(AudioHub.PEPE_RUN);
@@ -162,7 +195,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Synchronizes snoring audio with the sleeping player state. */
+    /**
+     * Synchronizes snoring audio with the sleeping player state.
+     * @returns {void}
+     */
     handleSnoringSound() {
         if (this.isSleeping() &amp;&amp; !this.isDead() &amp;&amp; !this.isHurt() &amp;&amp; !this.isMoving &amp;&amp; !this.isAboveGround()) {
             if (AudioHub.PEPE_SNORING.file.paused) AudioHub.PLAY_ONE(AudioHub.PEPE_SNORING, true);
@@ -171,13 +207,19 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** @returns {boolean} Whether the player has been inactive for four seconds. */
+    /**
+     * Checks whether the player has been inactive for more than four seconds.
+     * @returns {boolean} True if the player is considered asleep.
+     */
     isSleeping() {
         let timePassed = new Date().getTime() - this.lastMove;
         return timePassed > 4000;
     }
 
-    /** Gives the player an upward impulse after defeating an enemy. */
+    /**
+     * Gives the player an upward impulse after defeating an enemy.
+     * @returns {void}
+     */
     bounce() {
         this.speedY = 12;
     }
@@ -192,13 +234,13 @@ export class Character extends MoveableObject {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#backToHome">backToHome</a></li><li><a href="global.html#bindTouchButton">bindTouchButton</a></li><li><a href="global.html#bindTouchEnd">bindTouchEnd</a></li><li><a href="global.html#bindTouchStart">bindTouchStart</a></li><li><a href="global.html#checkIsMobile">checkIsMobile</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#hideEndScreens">hideEndScreens</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#initApp">initApp</a></li><li><a href="global.html#initAudioSettings">initAudioSettings</a></li><li><a href="global.html#initGraphicsButton">initGraphicsButton</a></li><li><a href="global.html#initHomeButtons">initHomeButtons</a></li><li><a href="global.html#initImpressumNavigation">initImpressumNavigation</a></li><li><a href="global.html#initIngameButtons">initIngameButtons</a></li><li><a href="global.html#initKeyboardControls">initKeyboardControls</a></li><li><a href="global.html#initMenuNavigation">initMenuNavigation</a></li><li><a href="global.html#initRestartButtons">initRestartButtons</a></li><li><a href="global.html#initTouchControls">initTouchControls</a></li><li><a href="global.html#initVolumeSlider">initVolumeSlider</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#isMobileDevice">isMobileDevice</a></li><li><a href="global.html#loadMutedState">loadMutedState</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li><li><a href="global.html#onHomeClick">onHomeClick</a></li><li><a href="global.html#onKeyDown">onKeyDown</a></li><li><a href="global.html#onKeyUp">onKeyUp</a></li><li><a href="global.html#onVolumeInput">onVolumeInput</a></li><li><a href="global.html#preventDoubleTapZoom">preventDoubleTapZoom</a></li><li><a href="global.html#preventMultiTouchZoom">preventMultiTouchZoom</a></li><li><a href="global.html#setKeyState">setKeyState</a></li><li><a href="global.html#startNewGame">startNewGame</a></li><li><a href="global.html#switchScreen">switchScreen</a></li><li><a href="global.html#syncMuteWithVolume">syncMuteWithVolume</a></li><li><a href="global.html#toggleGraphics">toggleGraphics</a></li><li><a href="global.html#toggleMute">toggleMute</a></li><li><a href="global.html#togglePause">togglePause</a></li><li><a href="global.html#updateControlInstructions">updateControlInstructions</a></li><li><a href="global.html#updateMuteAudio">updateMuteAudio</a></li><li><a href="global.html#updateMuteButtonUI">updateMuteButtonUI</a></li><li><a href="global.html#updateMuteIcons">updateMuteIcons</a></li><li><a href="global.html#zoomLock">zoomLock</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Nov 18 2026 22:03:25 GMT+0100 (Mitteleuropäische Normalzeit)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Mon Dec 14 2026 20:50:01 GMT+0100 (Mitteleuropäische Normalzeit)
 </footer>
 
 <script> prettyPrint(); </script>

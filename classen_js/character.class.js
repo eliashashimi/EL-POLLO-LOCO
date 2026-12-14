@@ -5,7 +5,8 @@ import { Keyboard } from "./keyboard.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 import { World } from "./world.class.js";
 
-/** Main player character with input handling, physics, animation, and audio.
+/**
+ * Main player character with input handling, physics, animation, and audio.
  * @extends MoveableObject
  */
 export class Character extends MoveableObject {
@@ -20,7 +21,9 @@ export class Character extends MoveableObject {
     gameOverTriggered = false;
     isMoving = false;
 
-    /** Loads all player animations and starts physics and animation processing. */
+    /**
+     * Loads all player animations and starts physics and animation processing.
+     */
     constructor() {
         super().loadImage(ImageHub.PEPE.idle[0]);
         this.loadImages(ImageHub.PEPE.idle);
@@ -35,7 +38,10 @@ export class Character extends MoveableObject {
         this.lastMove = new Date().getTime();
     }
 
-    /** Starts the player update loop and throttles graphic updates. */
+    /**
+     * Starts the player update loop and throttles graphic updates.
+     * @returns {void}
+     */
     animate() {
         IntervalHub.startInterval(() => {
             this.handlePhysics();
@@ -46,14 +52,20 @@ export class Character extends MoveableObject {
         }, 1000 / 60);
     }
 
-    /** Updates movement input while respecting pause and game-over state. */
+    /**
+     * Updates the moving state and processes movement input unless the game is paused or over.
+     * @returns {void}
+     */
     handlePhysics() {
         if (window.isGamePaused || window.isGameOver) return;
         this.isMoving = (Keyboard.RIGHT || Keyboard.LEFT) && !this.isDead() && !this.isAboveGround();
         if (!this.isDead()) this.checkMovementInput();
     }
 
-    /** Dispatches the currently pressed movement and jump controls. */
+    /**
+     * Dispatches the currently pressed movement and jump controls.
+     * @returns {void}
+     */
     checkMovementInput() {
         this.ifKeyboardRight();
         this.ifKeyboardLeft();
@@ -61,7 +73,10 @@ export class Character extends MoveableObject {
         this.ifKeyboardUp();
     }
 
-    /** Moves right while the player remains within the level boundary. */
+    /**
+     * Moves right while the player remains within the level boundary.
+     * @returns {void}
+     */
     ifKeyboardRight() {
         if (Keyboard.RIGHT && this.x < this.xEnd) {
             this.moveRight();
@@ -69,7 +84,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Moves left while the player remains within the level boundary. */
+    /**
+     * Moves left while the player remains within the level boundary.
+     * @returns {void}
+     */
     ifKeyboardLeft() {
         if (Keyboard.LEFT && this.x > 0) {
             this.x -= this.speed;
@@ -78,7 +96,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Starts or stops running audio according to horizontal movement. */
+    /**
+     * Starts or stops running audio according to horizontal movement.
+     * @returns {void}
+     */
     ifIsMoving() {
         const isMoving = Keyboard.RIGHT || Keyboard.LEFT;
         if (isMoving && !this.isAboveGround() && !this.isDead()) {
@@ -92,7 +113,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Starts a jump when the up control is pressed on the ground. */
+    /**
+     * Starts a jump when the up control is pressed on the ground.
+     * @returns {void}
+     */
     ifKeyboardUp() {
         if (Keyboard.UP && !this.isAboveGround()) {
             this.jump();
@@ -102,7 +126,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Selects the visual and sound state for the current player condition. */
+    /**
+     * Selects animation and sound for the current player state; skipped while paused or after game over.
+     * @returns {void}
+     */
     handleGraphics() {
         if (window.isGamePaused || window.isGameOver) return;
         this.handleSnoringSound();
@@ -114,13 +141,19 @@ export class Character extends MoveableObject {
         this.handleAnimations();
     }
 
-    /** Chooses idle or long-idle animation based on inactivity duration. */
+    /**
+     * Chooses idle or long-idle animation based on inactivity duration.
+     * @returns {void}
+     */
     handleAnimations() {
         if (this.isSleeping() && this.slowerAnimation % 5 === 0) this.playAnimation(ImageHub.PEPE.longIdle);
         if (!this.isSleeping() && this.slowerAnimation % 3 === 0) this.playAnimation(ImageHub.PEPE.idle);
     }
 
-    /** Plays the death sequence and schedules the game-over screen once. */
+    /**
+     * Plays the death sequence and schedules the game-over screen once.
+     * @returns {void}
+     */
     handleDeath() {
         this.playAnimation(ImageHub.PEPE.dead);
         AudioHub.STOP_ONE(AudioHub.PEPE_RUN);
@@ -134,7 +167,10 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** Synchronizes snoring audio with the sleeping player state. */
+    /**
+     * Synchronizes snoring audio with the sleeping player state.
+     * @returns {void}
+     */
     handleSnoringSound() {
         if (this.isSleeping() && !this.isDead() && !this.isHurt() && !this.isMoving && !this.isAboveGround()) {
             if (AudioHub.PEPE_SNORING.file.paused) AudioHub.PLAY_ONE(AudioHub.PEPE_SNORING, true);
@@ -143,13 +179,19 @@ export class Character extends MoveableObject {
         }
     }
 
-    /** @returns {boolean} Whether the player has been inactive for four seconds. */
+    /**
+     * Checks whether the player has been inactive for more than four seconds.
+     * @returns {boolean} True if the player is considered asleep.
+     */
     isSleeping() {
         let timePassed = new Date().getTime() - this.lastMove;
         return timePassed > 4000;
     }
 
-    /** Gives the player an upward impulse after defeating an enemy. */
+    /**
+     * Gives the player an upward impulse after defeating an enemy.
+     * @returns {void}
+     */
     bounce() {
         this.speedY = 12;
     }

@@ -33,68 +33,70 @@ import { Endboss } from "../classen_js/endboss.class.js";
 import { Level } from "../classen_js/level.class.js";
 import { SmallChicken } from "../classen_js/small-chicken.class.js";
 
-/** Builds and returns the first playable level configuration.
+/**
+ * Builds and returns the first playable level configuration.
  * @returns {Level} Configured level with enemies, boss, coins, and bottles.
  */
 export function addLevel1() {
     return new Level(8, createChickens(), new Endboss(), createCoins(), createBottles());
 }
 
-/** Creates the normal and small chicken population for level one.
+/**
+ * Creates the normal and small chicken population for level one.
  * @returns {Array&lt;Chicken|SmallChicken>} Enemy instances.
  */
 function createChickens() {
     return [...Array.from({ length: 7 }, () => new Chicken()), ...Array.from({ length: 7 }, () => new SmallChicken())];
 }
 
-/** Creates all coin formations used by level one.
+/**
+ * Creates all coin formations used by level one.
  * @returns {CollectableCoins[]} Coin instances.
  */
 function createCoins() {
-    return [createCoinArc(400), createCoinLine(850), createCoinRow(), createCoinStairs(), createCoinArc(2300), createCoinLine(2800)].flat();
+    return [createCoinArc(400), createCoinRow(), createCoinStairs(), createCoinArc(2300), createCoinLine(2800)].flat();
 }
 
-/** Creates an arc-shaped coin formation.
+/**
+ * Creates the coin group of an arc formation at the given start position (currently one coin).
  * @param {number} startX Horizontal start position.
  * @returns {CollectableCoins[]} Coin instances.
  */
 function createCoinArc(startX) {
-    return [
-        new CollectableCoins(startX + 0, 230),
-        new CollectableCoins(startX + 50, 150),
-        new CollectableCoins(startX + 100, 90),
-        new CollectableCoins(startX + 150, 150),
-        new CollectableCoins(startX + 200, 230),
-    ];
+    return [new CollectableCoins(startX + 100, 90)];
 }
 
-/** Creates a horizontal coin line.
+/**
+ * Creates the coin group of a line formation at the given start position (currently one coin).
  * @param {number} startX Horizontal start position.
  * @returns {CollectableCoins[]} Coin instances.
  */
 function createCoinLine(startX) {
-    return [0, 50, 100, 150, 200].map((offset) => new CollectableCoins(startX + offset, 100));
+    return [0].map((offset) => new CollectableCoins(startX + offset, 100));
 }
 
-/** Creates the low horizontal coin row.
+/**
+ * Creates the coin group of the low row formation (currently one coin).
  * @returns {CollectableCoins[]} Coin instances.
  */
 function createCoinRow() {
-    return [1350, 1400, 1450, 1500, 1550].map((x) => new CollectableCoins(x, 250));
+    return [1350].map((x) => new CollectableCoins(x, 250));
 }
 
-/** Creates ascending coins.
+/**
+ * Creates the coin group of the ascending formation (currently one coin).
  * @returns {CollectableCoins[]} Coin instances.
  */
 function createCoinStairs() {
-    return [1800, 1850, 1900, 1950, 2000].map((x, index) => new CollectableCoins(x, 240 - index * 40));
+    return [1800].map((x, index) => new CollectableCoins(x, 240 - index * 40));
 }
 
-/** Creates the bottle pickup positions.
+/**
+ * Creates the bottle pickup positions.
  * @returns {CollectableBottles[]} Bottle instances.
  */
 function createBottles() {
-    return [200, 400, 800, 1200, 1600, 1800, 2200, 2600, 3000, 3400].map((x) => new CollectableBottles(x));
+    return [400, 1200, 1800, 2600, 3400].map((x) => new CollectableBottles(x));
 }
 </code></pre>
         </article>
@@ -106,13 +108,13 @@ function createBottles() {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#backToHome">backToHome</a></li><li><a href="global.html#bindTouchButton">bindTouchButton</a></li><li><a href="global.html#bindTouchEnd">bindTouchEnd</a></li><li><a href="global.html#bindTouchStart">bindTouchStart</a></li><li><a href="global.html#checkIsMobile">checkIsMobile</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#hideEndScreens">hideEndScreens</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#initApp">initApp</a></li><li><a href="global.html#initAudioSettings">initAudioSettings</a></li><li><a href="global.html#initGraphicsButton">initGraphicsButton</a></li><li><a href="global.html#initHomeButtons">initHomeButtons</a></li><li><a href="global.html#initImpressumNavigation">initImpressumNavigation</a></li><li><a href="global.html#initIngameButtons">initIngameButtons</a></li><li><a href="global.html#initKeyboardControls">initKeyboardControls</a></li><li><a href="global.html#initMenuNavigation">initMenuNavigation</a></li><li><a href="global.html#initRestartButtons">initRestartButtons</a></li><li><a href="global.html#initTouchControls">initTouchControls</a></li><li><a href="global.html#initVolumeSlider">initVolumeSlider</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#isMobileDevice">isMobileDevice</a></li><li><a href="global.html#loadMutedState">loadMutedState</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li><li><a href="global.html#onHomeClick">onHomeClick</a></li><li><a href="global.html#onKeyDown">onKeyDown</a></li><li><a href="global.html#onKeyUp">onKeyUp</a></li><li><a href="global.html#onVolumeInput">onVolumeInput</a></li><li><a href="global.html#preventDoubleTapZoom">preventDoubleTapZoom</a></li><li><a href="global.html#preventMultiTouchZoom">preventMultiTouchZoom</a></li><li><a href="global.html#setKeyState">setKeyState</a></li><li><a href="global.html#startNewGame">startNewGame</a></li><li><a href="global.html#switchScreen">switchScreen</a></li><li><a href="global.html#syncMuteWithVolume">syncMuteWithVolume</a></li><li><a href="global.html#toggleGraphics">toggleGraphics</a></li><li><a href="global.html#toggleMute">toggleMute</a></li><li><a href="global.html#togglePause">togglePause</a></li><li><a href="global.html#updateControlInstructions">updateControlInstructions</a></li><li><a href="global.html#updateMuteAudio">updateMuteAudio</a></li><li><a href="global.html#updateMuteButtonUI">updateMuteButtonUI</a></li><li><a href="global.html#updateMuteIcons">updateMuteIcons</a></li><li><a href="global.html#zoomLock">zoomLock</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Nov 18 2026 22:03:25 GMT+0100 (Mitteleuropäische Normalzeit)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Mon Dec 14 2026 20:50:01 GMT+0100 (Mitteleuropäische Normalzeit)
 </footer>
 
 <script> prettyPrint(); </script>

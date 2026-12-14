@@ -13,8 +13,8 @@ import { Statusbar } from "./statusbar.class.js";
 import { ThrowableObject } from "./throwable-object.class.js";
 
 /**
- * Coordinates the game level, player, collisions, rendering, collectibles,
- * projectiles, camera movement, and status bars.
+ * Coordinates the game level, player, collisions, rendering, collectibles, projectiles, camera movement, and status
+ * bars.
  * @class
  */
 export class World {
@@ -37,9 +37,9 @@ export class World {
     statusbar = {};
     throwableObjects = [];
     isThrowing = false;
-    maxWidth;
+    maxWitdh;
     maxCameraPos;
-    isDestroyed = false;
+    istDestroyed = false;
 
     /**
      * Creates a game world and starts its render and update loops.
@@ -52,23 +52,21 @@ export class World {
         this.totalCoins = this.level.collectableCoins.length;
         this.totalBottles = this.level.collectableBottles.length;
         this.character = new Character(this);
-        this.initLevelReferences();
-        this.draw();
-        this.run();
-        AudioHub.PLAY_ONE(AudioHub.BACKGROUND_MUSIC, true);
-    }
-
-    /** Links the end boss to this world and stores camera limits and collectible lists. */
-    initLevelReferences() {
         this.endboss = this.level.endboss;
         if (this.endboss) this.endboss.world = this;
         this.maxWidth = this.level.step + World.canvas.width;
         this.maxCameraPos = -this.maxWidth - World.canvas.width;
         this.collectableCoins = this.level.collectableCoins;
         this.collectableBottles = this.level.collectableBottles;
+        this.draw();
+        this.run();
+        AudioHub.PLAY_ONE(AudioHub.BACKGROUND_MUSIC, true);
     }
 
-    /** Starts the recurring collision and projectile checks. */
+    /**
+     * Starts the recurring loops for collision checks (60 per second) and bottle throwing (5 per second).
+     * @returns {void}
+     */
     run() {
         IntervalHub.startInterval(() => {
             if (window.isGamePaused) return;
@@ -81,12 +79,14 @@ export class World {
         }, 1000 / 5);
     }
 
-    /** Marks this world as destroyed so its render loop stops scheduling new frames. */
     destroy() {
-        this.isDestroyed = true;
+        clearInterval(this.collision);
     }
 
-    /** Creates a projectile when the current input and player state allow it. */
+    /**
+     * Creates a projectile when the current input and player state allow it.
+     * @returns {void}
+     */
     checkThrowableObjects() {
         if (!this.canThrowBottle()) return;
         this.throwBottle();
@@ -107,7 +107,10 @@ export class World {
         );
     }
 
-    /** Removes one bottle from the inventory and creates its projectile. */
+    /**
+     * Creates a projectile, removes one bottle from the inventory, and updates the bottle bar.
+     * @returns {void}
+     */
     throwBottle() {
         this.isThrowing = true;
         const x = this.character.otherDirection ? this.character.x - 10 : this.character.x + 100;
@@ -119,7 +122,10 @@ export class World {
         this.statusbarBottles.setPercentage(bottlePercentage);
     }
 
-    /** Runs all player, enemy, collectible, and projectile collision checks. */
+    /**
+     * Runs all player, enemy, collectible, and projectile collision checks.
+     * @returns {void}
+     */
     checkCollisions() {
         this.checkCollisionEnemy();
         this.checkCollisionEndboss();
@@ -128,7 +134,10 @@ export class World {
         this.bottlesCollisionEnemy();
     }
 
-    /** Resolves projectile collisions and removes completed projectiles. */
+    /**
+     * Resolves projectile hits, removes finished projectiles, and releases the throw lock when none is in flight.
+     * @returns {void}
+     */
     bottlesCollisionEnemy() {
         this.throwableObjects.forEach((bottle) => {
             if (bottle.bottleSplashed) return;
@@ -148,6 +157,7 @@ export class World {
      * Applies a projectile hit to a normal or small chicken.
      * @param {Chicken|SmallChicken} enemy Enemy that may be hit.
      * @param {ThrowableObject} bottle Projectile being tested.
+     * @returns {void}
      */
     checkBottleHitEnemy(enemy, bottle) {
         if (!bottle || !enemy || enemy.isDeadEnemy) return;
@@ -168,6 +178,7 @@ export class World {
      * Applies projectile damage to the endboss and triggers the win screen.
      * @param {Endboss} enemy Endboss that may be hit.
      * @param {ThrowableObject} bottle Projectile being tested.
+     * @returns {void}
      */
     checkBottleHitEndboss(enemy, bottle) {
         if (!bottle || !enemy || bottle.bottleSplashed || enemy.isDead()) return;
@@ -186,7 +197,10 @@ export class World {
         }
     }
 
-    /** Applies contact damage from the endboss to the player. */
+    /**
+     * Applies contact damage from the endboss to the player.
+     * @returns {void}
+     */
     checkCollisionEndboss() {
         if (!this.endboss || window.isGamePaused || window.isGameOver) return;
         if (this.endboss.isDead && this.endboss.isDead()) return;
@@ -200,7 +214,10 @@ export class World {
         }
     }
 
-    /** Checks contact between the player and every living chicken. */
+    /**
+     * Checks contact between the player and every living chicken.
+     * @returns {void}
+     */
     checkCollisionEnemy() {
         if (window.isGamePaused || window.isGameOver) return;
         this.level.chickens.forEach((enemy) => {
@@ -215,6 +232,7 @@ export class World {
     /**
      * Distinguishes a jump attack from damaging contact with an enemy.
      * @param {Chicken|SmallChicken} enemy Enemy involved in the collision.
+     * @returns {void}
      */
     handleEnemyCollisionType(enemy) {
         if (this.character.isAboveGround() && this.character.speedY < 0) {
@@ -227,6 +245,7 @@ export class World {
     /**
      * Defeats an enemy hit from above and briefly protects the player.
      * @param {Chicken|SmallChicken} enemy Enemy defeated by the player.
+     * @returns {void}
      */
     executeEnemyDead(enemy) {
         this.character.isImmuneAfterKill = true;
@@ -245,14 +264,20 @@ export class World {
         }, 200);
     }
 
-    /** Applies contact damage to the player and updates its health bar. */
+    /**
+     * Applies contact damage to the player and updates its health bar.
+     * @returns {void}
+     */
     executePepeDamage() {
         this.character.hit();
         this.statusbarHealth.setPercentage(this.character.energy);
         AudioHub.PLAY_ONE(AudioHub.PEPE_DAMAGE);
     }
 
-    /** Collects coins touched by the player and updates the coin bar. */
+    /**
+     * Collects coins touched by the player and updates the coin bar.
+     * @returns {void}
+     */
     checkCollisionCoins() {
         this.level.collectableCoins.forEach((coins, index) => {
             if (this.character.isColliding(coins)) {
@@ -265,7 +290,10 @@ export class World {
         });
     }
 
-    /** Collects bottles touched by the player and updates the bottle bar. */
+    /**
+     * Collects bottles touched by the player and updates the bottle bar.
+     * @returns {void}
+     */
     checkCollisionBottles() {
         this.level.collectableBottles.forEach((bottle, index) => {
             if (this.character.isColliding(bottle)) {
@@ -278,9 +306,12 @@ export class World {
         });
     }
 
-    /** Draws one frame, updates the camera, and schedules the next frame. */
+    /**
+     * Draws one frame, updates the camera, and schedules the next frame; stops once the world is destroyed.
+     * @returns {void}
+     */
     draw() {
-        if (this.isDestroyed) return;
+        if (this.istDestroyed) return;
         this.ctx.clearRect(0, 0, World.canvas.width, World.canvas.height);
         if (this.character) World.camera_x = -this.character.x + 100;
         if (World.camera_x > 0) World.camera_x = 0;
@@ -290,14 +321,20 @@ export class World {
         requestAnimationFrame(() => this.draw());
     }
 
-    /** Draws world objects within the current camera transform. */
+    /**
+     * Draws world objects within the current camera transform.
+     * @returns {void}
+     */
     drawWorld() {
         this.ctx.translate(World.camera_x, 0);
         this.drawObjects();
         this.ctx.translate(-World.camera_x, 0);
     }
 
-    /** Draws all status bars without applying the world camera transform. */
+    /**
+     * Draws all status bars without applying the world camera transform.
+     * @returns {void}
+     */
     drawStatusbars() {
         this.addToMap(this.statusbarHealth);
         this.addToMap(this.statusbarCoins);
@@ -307,7 +344,10 @@ export class World {
         }
     }
 
-    /** Refreshes collision frames for all active game objects. */
+    /**
+     * Refreshes collision frames for all active game objects.
+     * @returns {void}
+     */
     setRealFrames() {
         this.character.getRealFrame();
         this.endboss.getRealFrame();
@@ -317,7 +357,10 @@ export class World {
         this.throwableObjects.forEach((bottle) => bottle.getRealFrame());
     }
 
-    /** Draws backgrounds, actors, collectibles, projectiles, and the boss. */
+    /**
+     * Draws backgrounds, actors, collectibles, projectiles, and the boss.
+     * @returns {void}
+     */
     drawObjects() {
         this.addObjectsToMap(this.level.backgroundObjects);
         this.addObjectsToMap(this.level.clouds);
@@ -332,6 +375,7 @@ export class World {
     /**
      * Draws each object in a collection using the world rendering context.
      * @param {DrawableObject[]} objects Objects to draw.
+     * @returns {void}
      */
     addObjectsToMap(objects) {
         objects.forEach((object) => object.draw(this.ctx));
@@ -340,6 +384,7 @@ export class World {
     /**
      * Draws one object while handling horizontal mirroring.
      * @param {DrawableObject} mo Object to draw.
+     * @returns {void}
      */
     addToMap(mo) {
         if (mo.otherDirection) {
@@ -354,6 +399,7 @@ export class World {
     /**
      * Temporarily mirrors an object's canvas coordinate system.
      * @param {DrawableObject} mo Object being mirrored.
+     * @returns {void}
      */
     flipImage(mo) {
         this.ctx.save();
@@ -362,7 +408,11 @@ export class World {
         mo.x = mo.x * -1;
     }
 
-    /** Restores the coordinates after drawing a mirrored object. */
+    /**
+     * Restores the coordinates after drawing a mirrored object.
+     * @param {DrawableObject} mo Object that was mirrored.
+     * @returns {void}
+     */
     flipImageBack(mo) {
         mo.x = mo.x * -1;
         this.ctx.restore();

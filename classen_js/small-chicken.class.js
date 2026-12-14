@@ -2,7 +2,8 @@ import { ImageHub } from "./image-hub.class.js";
 import { IntervalHub } from "./interval-hub.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 
-/** Smaller chicken enemy with reduced dimensions.
+/**
+ * Smaller chicken enemy with reduced dimensions.
  * @extends MoveableObject
  */
 export class SmallChicken extends MoveableObject {
@@ -17,7 +18,9 @@ export class SmallChicken extends MoveableObject {
         left: 7,
     };
 
-    /** Creates a small chicken at a random position in the level. */
+    /**
+     * Creates a small chicken at a random horizontal position with a random walking speed.
+     */
     constructor() {
         super().loadImage(ImageHub.SMALLCHICKEN.walk[0]);
         this.loadImages(ImageHub.SMALLCHICKEN.walk);
@@ -27,7 +30,10 @@ export class SmallChicken extends MoveableObject {
         this.animate();
     }
 
-    /** Starts movement and animation intervals for the small chicken. */
+    /**
+     * Starts movement and animation intervals for the small chicken.
+     * @returns {void}
+     */
     animate() {
         this.moveLeft();
 

@@ -1,7 +1,8 @@
 import { ImageHub } from "./image-hub.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 
-/** Rotating coin that can be collected by the player.
+/**
+ * Rotating coin that can be collected by the player.
  * @extends MoveableObject
  */
 export class CollectableCoins extends MoveableObject {
@@ -16,7 +17,11 @@ export class CollectableCoins extends MoveableObject {
         bottom: 60,
     };
 
-    /** @param {number} x Horizontal position. @param {number} y Vertical position. */
+    /**
+     * Creates a coin at the given position and starts its rotation animation.
+     * @param {number} x Horizontal position.
+     * @param {number} y Vertical position.
+     */
     constructor(x, y) {
         super().loadImage(ImageHub.COINS.coins[0]);
         this.loadImages(ImageHub.COINS.coins);
@@ -26,7 +31,10 @@ export class CollectableCoins extends MoveableObject {
         this.animate();
     }
 
-    /** Starts the coin rotation animation. */
+    /**
+     * Starts the coin rotation animation.
+     * @returns {void}
+     */
     animate() {
         setInterval(() => {
             if (window.isGamePaused) return;

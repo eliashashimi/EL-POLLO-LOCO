@@ -1,4 +1,5 @@
-/** Returns the mobile controls instruction markup.
+/**
+ * Returns the mobile controls instruction markup.
  * @returns {string} HTML fragment for touch controls.
  */
 export function mobileInstructionsTemp() {
@@ -10,7 +11,8 @@ export function mobileInstructionsTemp() {
     `;
 }
 
-/** Returns the desktop controls instruction markup.
+/**
+ * Returns the desktop controls instruction markup.
  * @returns {string} HTML fragment for keyboard controls.
  */
 export function instructionsTemp() {

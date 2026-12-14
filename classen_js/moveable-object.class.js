@@ -1,7 +1,8 @@
 import { DrawableObject } from "./drawable-object.class.js";
 import { IntervalHub } from "./interval-hub.class.js";
 
-/** Drawable object with gravity, movement, collision, health, and animation support.
+/**
+ * Drawable object with gravity, movement, collision, health, and animation support.
  * @extends DrawableObject
  */
 export class MoveableObject extends DrawableObject {
@@ -23,12 +24,17 @@ export class MoveableObject extends DrawableObject {
         left: 30,
     };
 
-    /** Initializes the drawable base state. */
+    /**
+     * Initializes the drawable base state.
+     */
     constructor() {
         super();
     }
 
-    /** Applies recurring vertical acceleration while the object is airborne. */
+    /**
+     * Applies recurring vertical acceleration while the object is airborne.
+     * @returns {void}
+     */
     applyGravity() {
         IntervalHub.startInterval(() => {
             if (window.isGamePaused) return;
@@ -39,17 +45,27 @@ export class MoveableObject extends DrawableObject {
         }, 1000 / 25);
     }
 
-    /** @returns {boolean} Whether the object is above its ground level. */
+    /**
+     * Checks whether the object is above its ground level.
+     * @returns {boolean} True if the object is in the air.
+     */
     isAboveGround() {
         return this.y < 135;
     }
 
-    /** @param {MoveableObject} mO Object to compare against. @returns {boolean} Whether frames overlap. */
+    /**
+     * Checks whether this object's collision frame overlaps the frame of another object.
+     * @param {MoveableObject} mO Object to compare against.
+     * @returns {boolean} True if the frames overlap.
+     */
     isColliding(mO) {
         return this.rX + this.rW > mO.rX && this.rY + this.rH > mO.rY && this.rX < mO.rX + mO.rW && this.rY < mO.rY + mO.rH;
     }
 
-    /** Reduces energy and records the time of the latest hit. */
+    /**
+     * Reduces energy by 10 (never below 0) and records the time of the latest hit.
+     * @returns {void}
+     */
     hit() {
         this.energy -= 10;
         this.lastHit = new Date().getTime();
@@ -58,7 +74,10 @@ export class MoveableObject extends DrawableObject {
         }
     }
 
-    /** Reduces the bottle counter while keeping the upper bound intact. */
+    /**
+     * Reduces the bottle counter while keeping the upper bound intact.
+     * @returns {void}
+     */
     removeBottle() {
         this.removeBottle -= 10;
         if (this.addBottle > 100) {
@@ -66,20 +85,28 @@ export class MoveableObject extends DrawableObject {
         }
     }
 
-    /** @returns {boolean} Whether the object was hit within the last second. */
+    /**
+     * Checks whether the object was hit within the last second.
+     * @returns {boolean} True if the last hit is less than one second ago.
+     */
     isHurt() {
         let timePassed = new Date().getTime() - this.lastHit;
         timePassed = timePassed / 1000;
         return timePassed < 1;
     }
 
-    /** @returns {boolean} Whether no energy remains. */
+    /**
+     * Checks whether the object has no energy left.
+     * @returns {boolean} True if the energy is 0.
+     */
     isDead() {
         return this.energy === 0;
     }
 
-    /** Stops enemy movement and optionally replaces its image with a death image.
+    /**
+     * Stops enemy movement and optionally replaces its image with a death image.
      * @param {string} [deadImagePath] Image shown after defeat.
+     * @returns {void}
      */
     killEnemy(deadImagePath) {
         this.isDeadEnemy = true;
@@ -93,14 +120,20 @@ export class MoveableObject extends DrawableObject {
         }
     }
 
-    /** Moves the object right by its current speed. */
+    /**
+     * Moves the object right by its current speed.
+     * @returns {void}
+     */
     moveRight() {
         if (window.isGamePaused) return;
         this.x += this.speed;
         this.otherDirection = false;
     }
 
-    /** Starts a recurring leftward movement interval. */
+    /**
+     * Starts a recurring leftward movement interval.
+     * @returns {void}
+     */
     moveLeft() {
         this.movementInterval = IntervalHub.startInterval(() => {
             if (window.isGamePaused) return;
@@ -108,13 +141,18 @@ export class MoveableObject extends DrawableObject {
         }, 1000 / 60);
     }
 
-    /** Gives the object an upward jump velocity. */
+    /**
+     * Gives the object an upward jump velocity.
+     * @returns {void}
+     */
     jump() {
         this.speedY = 25;
     }
 
-    /** Displays the next frame from an image sequence.
+    /**
+     * Displays the next frame from an image sequence.
      * @param {string[]} images Animation image paths.
+     * @returns {void}
      */
     playAnimation(images) {
         const i = this.currentImage % images.length;

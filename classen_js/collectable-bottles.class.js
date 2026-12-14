@@ -1,7 +1,8 @@
 import { ImageHub } from "./image-hub.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 
-/** Salsa bottle collectible that cycles through ground images.
+/**
+ * Salsa bottle collectible that cycles through ground images.
  * @extends MoveableObject
  */
 export class CollectableBottles extends MoveableObject {
@@ -17,7 +18,10 @@ export class CollectableBottles extends MoveableObject {
         bottom: 30,
     };
 
-    /** @param {number} x Horizontal position of the bottle. */
+    /**
+     * Creates a salsa bottle at the given position and starts its animation.
+     * @param {number} x Horizontal position of the bottle.
+     */
     constructor(x) {
         super().loadImage(ImageHub.SALSA_BOTTLE.onground[0]);
         this.loadImages(ImageHub.SALSA_BOTTLE.onground);
@@ -26,7 +30,10 @@ export class CollectableBottles extends MoveableObject {
         this.animate();
     }
 
-    /** Starts the bottle animation. */
+    /**
+     * Starts the bottle animation.
+     * @returns {void}
+     */
     animate() {
         setInterval(() => {
             if (window.isGamePaused) return;

@@ -1,4 +1,6 @@
-/** Base class for objects that can load images and render on the game canvas. */
+/**
+ * Base class for objects that can load images and render on the game canvas.
+ */
 export class DrawableObject {
     rX;
     rY;
@@ -13,16 +15,20 @@ export class DrawableObject {
     currentImage = 0;
     otherDirection = false;
 
-    /** Loads the primary image used to render this object.
+    /**
+     * Loads the primary image used to render this object.
      * @param {string} path Image source path.
+     * @returns {void}
      */
     loadImage(path) {
         this.img = new Image();
         this.img.src = path;
     }
 
-    /** Draws the object, mirroring it when it faces the opposite direction.
+    /**
+     * Draws the object, mirroring it when it faces the opposite direction.
      * @param {CanvasRenderingContext2D} ctx Rendering context.
+     * @returns {void}
      */
     draw(ctx) {
         if (this.otherDirection) {
@@ -36,7 +42,10 @@ export class DrawableObject {
         }
     }
 
-    /** Updates the reduced collision frame from the object's position and offsets. */
+    /**
+     * Updates the reduced collision frame from the object's position and offsets.
+     * @returns {void}
+     */
     getRealFrame() {
         this.rX = this.x + this.offset.left;
         this.rY = this.y + this.offset.top;
@@ -44,8 +53,10 @@ export class DrawableObject {
         this.rH = this.height - this.offset.top - this.offset.bottom;
     }
 
-    /** Caches all images in an animation sequence.
+    /**
+     * Caches all images in an animation sequence.
      * @param {string[]} arr Image source paths.
+     * @returns {void}
      */
     loadImages(arr) {
         arr.forEach((path) => {

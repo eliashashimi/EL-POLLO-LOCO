@@ -31,7 +31,8 @@ import { IntervalHub } from "./interval-hub.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 import { World } from "./world.class.js";
 
-/** End-level boss with alert, attack, hurt, movement, and defeat states.
+/**
+ * End-level boss with alert, attack, hurt, movement, and defeat states.
  * @extends MoveableObject
  */
 export class Endboss extends MoveableObject {
@@ -45,7 +46,9 @@ export class Endboss extends MoveableObject {
     offset = { top: 40, right: 20, bottom: 20, left: 20 };
     world;
 
-    /** Loads boss animations and places the boss at the end of the level. */
+    /**
+     * Loads boss animations and places the boss at the end of the level.
+     */
     constructor() {
         super();
         this.loadImage(ImageHub.ENDBOSS.alert[0]);
@@ -61,8 +64,10 @@ export class Endboss extends MoveableObject {
         this.animate();
     }
 
-    /** Applies damage and starts the boss reaction sequence.
+    /**
+     * Applies damage and starts the boss reaction sequence.
      * @param {number} damage Amount of energy to remove.
+     * @returns {void}
      */
     hit(damage) {
         if (window.isGamePaused) return;
@@ -74,7 +79,10 @@ export class Endboss extends MoveableObject {
         }
     }
 
-    /** Resets attack state and schedules the hurt animation transition. */
+    /**
+     * Resets attack state and schedules the hurt animation transition.
+     * @returns {void}
+     */
     triggerHurtAndAttack() {
         this.isHurted = true;
         this.isAttacking = false;
@@ -84,7 +92,10 @@ export class Endboss extends MoveableObject {
         this.HurtAndAttackSequence();
     }
 
-    /** Completes the hurt delay and starts attacking when the boss survives. */
+    /**
+     * Completes the hurt delay and starts attacking when the boss survives.
+     * @returns {void}
+     */
     HurtAndAttackSequence() {
         setTimeout(() => {
             if (window.isGamePaused) return setTimeout(() => this.HurtAndAttackSequence(), 100);
@@ -93,7 +104,10 @@ export class Endboss extends MoveableObject {
         }, 400);
     }
 
-    /** Starts a temporary high-speed attack phase. */
+    /**
+     * Starts a temporary high-speed attack phase.
+     * @returns {void}
+     */
     startAttackSequence() {
         this.isAttacking = true;
         this.speed = 4.5;
@@ -101,13 +115,19 @@ export class Endboss extends MoveableObject {
         setTimeout(() => this.stopAttackSequence(), 2500);
     }
 
-    /** Ends the temporary attack phase and restores normal speed. */
+    /**
+     * Ends the temporary attack phase and restores normal speed.
+     * @returns {void}
+     */
     stopAttackSequence() {
         this.isAttacking = false;
         this.speed = 2.5;
     }
 
-    /** Starts animation playback and first-sighting movement updates. */
+    /**
+     * Starts animation playback and first-sighting movement updates.
+     * @returns {void}
+     */
     animate() {
         IntervalHub.startInterval(() => {
             if (window.isGamePaused) return;
@@ -117,7 +137,10 @@ export class Endboss extends MoveableObject {
         this.firstHitWalking();
     }
 
-    /** Selects the animation matching the current boss state. */
+    /**
+     * Selects the animation matching the current boss state.
+     * @returns {void}
+     */
     playCurrentAnimation() {
         if (this.isDead()) return this.playAnimation(ImageHub.ENDBOSS.dead);
         if (this.isHurted) return this.playAnimation(ImageHub.ENDBOSS.hurt);
@@ -126,12 +149,18 @@ export class Endboss extends MoveableObject {
         this.playAnimation(ImageHub.ENDBOSS.walk);
     }
 
-    /** Starts the recurring first-sighting and pursuit check. */
+    /**
+     * Starts the recurring first-sighting and pursuit check.
+     * @returns {void}
+     */
     firstHitWalking() {
         IntervalHub.startInterval(() => this.updateFirstHitWalking(), 1000 / 60);
     }
 
-    /** Updates boss pursuit after the player enters the boss camera range. */
+    /**
+     * Triggers the first sighting once the boss enters the camera view, then lets it pursue the player.
+     * @returns {void}
+     */
     updateFirstHitWalking() {
         if (window.isGamePaused || this.isDead() || !this.world || !this.world.character) return;
         let cameraRightEdge = -World.camera_x + 960;
@@ -139,7 +168,10 @@ export class Endboss extends MoveableObject {
         if (this.hadfirstSight &amp;&amp; !this.isAlerting &amp;&amp; !this.isHurted) this.followCaracter();
     }
 
-    /** Shows the alert state once and delays normal movement. */
+    /**
+     * Shows the alert state once and delays normal movement.
+     * @returns {void}
+     */
     triggerFirstSight() {
         this.hadfirstSight = true;
         this.isAlerting = true;
@@ -150,7 +182,10 @@ export class Endboss extends MoveableObject {
         }, 1500);
     }
 
-    /** Follows the player while coordinating attack range and direction. */
+    /**
+     * Follows the player while coordinating attack range and direction.
+     * @returns {void}
+     */
     followCaracter() {
         this.followAttackCharacter();
         this.folloStopSmallDistance();
@@ -165,7 +200,10 @@ export class Endboss extends MoveableObject {
         }
     }
 
-    /** Stops or resumes movement when the boss is close to the player. */
+    /**
+     * Stops or resumes movement when the boss is close to the player.
+     * @returns {void}
+     */
     folloStopSmallDistance() {
         let xDistance = Math.abs(this.x - this.world.character.x);
         if (xDistance &lt; 15) {
@@ -175,7 +213,10 @@ export class Endboss extends MoveableObject {
         }
     }
 
-    /** Switches attack mode and damages the player at close range. */
+    /**
+     * Enters attack mode when the player is near and damages the player at close range.
+     * @returns {void}
+     */
     followAttackCharacter() {
         let distance = Math.abs(this.x - this.world.character.x);
         if (distance &lt; 200) {
@@ -192,7 +233,10 @@ export class Endboss extends MoveableObject {
         }
     }
 
-    /** Starts a short charge and returns to the regular attack speed. */
+    /**
+     * Starts a short charge at increased speed and restores the regular speed afterwards.
+     * @returns {void}
+     */
     triggerChargeSpeed() {
         if (this.speed === 2.5) {
             this.speed = 3.5;
@@ -215,13 +259,13 @@ export class Endboss extends MoveableObject {
 </div>
 
 <nav>
-    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#backToHome">backToHome</a></li><li><a href="global.html#bindTouchButton">bindTouchButton</a></li><li><a href="global.html#bindTouchEnd">bindTouchEnd</a></li><li><a href="global.html#bindTouchStart">bindTouchStart</a></li><li><a href="global.html#checkIsMobile">checkIsMobile</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#hideEndScreens">hideEndScreens</a></li><li><a href="global.html#init">init</a></li><li><a href="global.html#initApp">initApp</a></li><li><a href="global.html#initAudioSettings">initAudioSettings</a></li><li><a href="global.html#initGraphicsButton">initGraphicsButton</a></li><li><a href="global.html#initHomeButtons">initHomeButtons</a></li><li><a href="global.html#initImpressumNavigation">initImpressumNavigation</a></li><li><a href="global.html#initIngameButtons">initIngameButtons</a></li><li><a href="global.html#initKeyboardControls">initKeyboardControls</a></li><li><a href="global.html#initMenuNavigation">initMenuNavigation</a></li><li><a href="global.html#initRestartButtons">initRestartButtons</a></li><li><a href="global.html#initTouchControls">initTouchControls</a></li><li><a href="global.html#initVolumeSlider">initVolumeSlider</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#isMobileDevice">isMobileDevice</a></li><li><a href="global.html#loadMutedState">loadMutedState</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li><li><a href="global.html#onHomeClick">onHomeClick</a></li><li><a href="global.html#onKeyDown">onKeyDown</a></li><li><a href="global.html#onKeyUp">onKeyUp</a></li><li><a href="global.html#onVolumeInput">onVolumeInput</a></li><li><a href="global.html#preventDoubleTapZoom">preventDoubleTapZoom</a></li><li><a href="global.html#preventMultiTouchZoom">preventMultiTouchZoom</a></li><li><a href="global.html#setKeyState">setKeyState</a></li><li><a href="global.html#startNewGame">startNewGame</a></li><li><a href="global.html#switchScreen">switchScreen</a></li><li><a href="global.html#syncMuteWithVolume">syncMuteWithVolume</a></li><li><a href="global.html#toggleGraphics">toggleGraphics</a></li><li><a href="global.html#toggleMute">toggleMute</a></li><li><a href="global.html#togglePause">togglePause</a></li><li><a href="global.html#updateControlInstructions">updateControlInstructions</a></li><li><a href="global.html#updateMuteAudio">updateMuteAudio</a></li><li><a href="global.html#updateMuteButtonUI">updateMuteButtonUI</a></li><li><a href="global.html#updateMuteIcons">updateMuteIcons</a></li><li><a href="global.html#zoomLock">zoomLock</a></li></ul>
+    <h2><a href="index.html">Home</a></h2><h3>Classes</h3><ul><li><a href="AudioHub.html">AudioHub</a></li><li><a href="BackgroundObject.html">BackgroundObject</a></li><li><a href="Character.html">Character</a></li><li><a href="Chicken.html">Chicken</a></li><li><a href="Cloud.html">Cloud</a></li><li><a href="CollectableBottles.html">CollectableBottles</a></li><li><a href="CollectableCoins.html">CollectableCoins</a></li><li><a href="DrawableObject.html">DrawableObject</a></li><li><a href="Endboss.html">Endboss</a></li><li><a href="ImageHub.html">ImageHub</a></li><li><a href="IntervalHub.html">IntervalHub</a></li><li><a href="Keyboard.html">Keyboard</a></li><li><a href="Level.html">Level</a></li><li><a href="MoveableObject.html">MoveableObject</a></li><li><a href="MyAudio.html">MyAudio</a></li><li><a href="SmallChicken.html">SmallChicken</a></li><li><a href="Statusbar.html">Statusbar</a></li><li><a href="ThrowableObject.html">ThrowableObject</a></li><li><a href="World.html">World</a></li></ul><h3>Global</h3><ul><li><a href="global.html#addLevel1">addLevel1</a></li><li><a href="global.html#createBottles">createBottles</a></li><li><a href="global.html#createChickens">createChickens</a></li><li><a href="global.html#createCoinArc">createCoinArc</a></li><li><a href="global.html#createCoinLine">createCoinLine</a></li><li><a href="global.html#createCoinRow">createCoinRow</a></li><li><a href="global.html#createCoinStairs">createCoinStairs</a></li><li><a href="global.html#createCoins">createCoins</a></li><li><a href="global.html#instructionsTemp">instructionsTemp</a></li><li><a href="global.html#mobileInstructionsTemp">mobileInstructionsTemp</a></li></ul>
 </nav>
 
 <br class="clear">
 
 <footer>
-    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Wed Nov 18 2026 22:03:25 GMT+0100 (Mitteleuropäische Normalzeit)
+    Documentation generated by <a href="https://github.com/jsdoc/jsdoc">JSDoc 4.0.5</a> on Mon Dec 14 2026 20:50:01 GMT+0100 (Mitteleuropäische Normalzeit)
 </footer>
 
 <script> prettyPrint(); </script>

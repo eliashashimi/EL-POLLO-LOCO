@@ -2,7 +2,8 @@ import { AudioHub } from "./audio-hub.class.js";
 import { ImageHub } from "./image-hub.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 
-/** A thrown salsa bottle with flight, rotation, splash, and removal states.
+/**
+ * A thrown salsa bottle with flight, rotation, splash, and removal states.
  * @extends MoveableObject
  */
 export class ThrowableObject extends MoveableObject {
@@ -23,7 +24,12 @@ export class ThrowableObject extends MoveableObject {
         right: 20,
         bottom: 20,
     };
-    /** @param {number} x Start position. @param {number} y Start height. @param {boolean} direction Whether it faces left. */
+    /**
+     * Creates a thrown bottle at the given position and starts its flight and animation.
+     * @param {number} x Horizontal start position.
+     * @param {number} y Vertical start position.
+     * @param {boolean} direction Whether the bottle is thrown to the left (mirrored).
+     */
     constructor(x, y, direction) {
         super().loadImage(ImageHub.SALSA_BOTTLE.salsaBottle[0]);
         this.loadImages(ImageHub.SALSA_BOTTLE.onground);
@@ -39,7 +45,10 @@ export class ThrowableObject extends MoveableObject {
         this.animate();
     }
 
-    /** Starts projectile motion and triggers a splash on ground contact. */
+    /**
+     * Starts projectile motion and triggers a splash on ground contact.
+     * @returns {void}
+     */
     throw() {
         this.amount--;
         this.applyGravity();
@@ -57,12 +66,18 @@ export class ThrowableObject extends MoveableObject {
         }, 1000 / 30);
     }
 
-    /** @returns {boolean} Whether the bottle is still airborne. */
+    /**
+     * Checks whether the bottle is still in the air and has not splashed.
+     * @returns {boolean} True if the bottle is airborne.
+     */
     isAboveGround() {
         return this.y < 430 && !this.bottleSplashed;
     }
 
-    /** Stops flight and marks the bottle for splash animation. */
+    /**
+     * Stops the flight, marks the bottle as splashed, and plays the breaking sound.
+     * @returns {void}
+     */
     splash() {
         if (!this.bottleSplashed) {
             this.bottleSplashed = true;
@@ -73,7 +88,10 @@ export class ThrowableObject extends MoveableObject {
         }
     }
 
-    /** Animates rotation during flight and splash frames after impact. */
+    /**
+     * Animates rotation during flight and splash frames after impact.
+     * @returns {void}
+     */
     animate() {
         let splashIndex = 0;
 
@@ -81,23 +99,14 @@ export class ThrowableObject extends MoveableObject {
             if (this.throwBottleAir && !this.bottleSplashed) {
                 this.playAnimation(ImageHub.SALSA_BOTTLE.rotation);
             } else if (this.bottleSplashed && !this.throwBottleRemoved) {
-                splashIndex = this.playSplashFrame(splashIndex);
+                if (splashIndex < ImageHub.SALSA_BOTTLE.splash.length) {
+                    this.img = this.imageCache[ImageHub.SALSA_BOTTLE.splash[splashIndex]];
+                    splashIndex++;
+                } else {
+                    this.throwBottleRemoved = true;
+                    clearInterval(this.animateInterval);
+                }
             }
         }, 1000 / 20);
-    }
-
-    /**
-     * Shows the next splash frame or removes the bottle after the last frame.
-     * @param {number} splashIndex Index of the splash frame to show.
-     * @returns {number} Index of the next splash frame.
-     */
-    playSplashFrame(splashIndex) {
-        if (splashIndex < ImageHub.SALSA_BOTTLE.splash.length) {
-            this.img = this.imageCache[ImageHub.SALSA_BOTTLE.splash[splashIndex]];
-            return splashIndex + 1;
-        }
-        this.throwBottleRemoved = true;
-        clearInterval(this.animateInterval);
-        return splashIndex;
     }
 }

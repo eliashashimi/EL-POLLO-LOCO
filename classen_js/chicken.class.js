@@ -2,7 +2,8 @@ import { ImageHub } from "./image-hub.class.js";
 import { IntervalHub } from "./interval-hub.class.js";
 import { MoveableObject } from "./moveable-object.class.js";
 
-/** Standard chicken enemy that walks left and cycles through walk frames.
+/**
+ * Standard chicken enemy that walks left and cycles through walk frames.
  * @extends MoveableObject
  */
 export class Chicken extends MoveableObject {
@@ -16,7 +17,9 @@ export class Chicken extends MoveableObject {
         left: 7,
     };
 
-    /** Creates a chicken at a random position in the level. */
+    /**
+     * Creates a chicken at a random horizontal position with a random walking speed.
+     */
     constructor() {
         super().loadImage(ImageHub.CHICKEN.walk[0]);
         this.loadImages(ImageHub.CHICKEN.walk);
@@ -27,7 +30,10 @@ export class Chicken extends MoveableObject {
         this.animate();
     }
 
-    /** Starts movement and animation intervals for the chicken. */
+    /**
+     * Starts movement and animation intervals for the chicken.
+     * @returns {void}
+     */
     animate() {
         this.moveLeft();
 
