@@ -34,7 +34,8 @@ export class World {
     statusbarEndboss = new Statusbar("endBoss", 700, 0, 100);
     statusbar = {};
     throwableObjects = [];
-    isThrowing = false;
+    throwCooldown = 500;
+    lastThrowTime = 0;
     maxWidth;
     maxCameraPos;
     isDestroyed = false;
@@ -50,19 +51,27 @@ export class World {
         this.totalCoins = this.level.collectableCoins.length;
         this.totalBottles = this.level.collectableBottles.length;
         this.character = new Character(this);
-        this.endboss = this.level.endboss;
-        if (this.endboss) this.endboss.world = this;
-        this.maxWidth = this.level.step + World.canvas.width;
-        this.maxCameraPos = -this.maxWidth - World.canvas.width;
-        this.collectableCoins = this.level.collectableCoins;
-        this.collectableBottles = this.level.collectableBottles;
+        this.initLevelReferences();
         this.draw();
         this.run();
         AudioHub.PLAY_ONE(AudioHub.BACKGROUND_MUSIC, true);
     }
 
     /**
-     * Starts the recurring loops for collision checks (60 per second) and bottle throwing (5 per second).
+     * Links the end boss to this world and stores camera limits and collectible lists.
+     * @returns {void}
+     */
+    initLevelReferences() {
+        this.endboss = this.level.endboss;
+        if (this.endboss) this.endboss.world = this;
+        this.maxWidth = this.level.step + World.canvas.width;
+        this.maxCameraPos = -this.maxWidth - World.canvas.width;
+        this.collectableCoins = this.level.collectableCoins;
+        this.collectableBottles = this.level.collectableBottles;
+    }
+
+    /**
+     * Starts the recurring loop for collision and throw checks (60 per second).
      * @returns {void}
      */
     run() {
@@ -70,11 +79,8 @@ export class World {
             if (window.isGamePaused) return;
             this.setRealFrames();
             this.checkCollisions();
-        }, 1000 / 60);
-        IntervalHub.startInterval(() => {
-            if (window.isGamePaused) return;
             this.checkThrowableObjects();
-        }, 1000 / 5);
+        }, 1000 / 60);
     }
 
     /**
@@ -82,7 +88,7 @@ export class World {
      * @returns {void}
      */
     destroy() {
-        clearInterval(this.collision);
+        this.isDestroyed = true;
     }
 
     /**
@@ -99,14 +105,15 @@ export class World {
      * @returns {boolean} Whether a bottle may be thrown.
      */
     canThrowBottle() {
-        return (
-            Keyboard.Space &&
-            this.bottles > 0 &&
-            !this.character.isDead() &&
-            !window.isGameOver &&
-            !this.isThrowing &&
-            !this.character.isAboveGround()
-        );
+        return Keyboard.Space && this.bottles > 0 && !this.character.isDead() && !window.isGameOver && this.isThrowCooldownOver();
+    }
+
+    /**
+     * Checks whether enough time has passed since the last throw.
+     * @returns {boolean} True if the throw cooldown is over.
+     */
+    isThrowCooldownOver() {
+        return new Date().getTime() - this.lastThrowTime >= this.throwCooldown;
     }
 
     /**
@@ -114,7 +121,7 @@ export class World {
      * @returns {void}
      */
     throwBottle() {
-        this.isThrowing = true;
+        this.lastThrowTime = new Date().getTime();
         const x = this.character.otherDirection ? this.character.x - 10 : this.character.x + 100;
         const bottle = new ThrowableObject(x, this.character.y + 150, this.character.otherDirection);
         this.throwableObjects.push(bottle);
@@ -137,7 +144,7 @@ export class World {
     }
 
     /**
-     * Resolves projectile hits, removes finished projectiles, and releases the throw lock when none is in flight.
+     * Resolves projectile hits, removes finished projectiles.
      * @returns {void}
      */
     bottlesCollisionEnemy() {
@@ -150,9 +157,6 @@ export class World {
             if (this.endboss && !bottle.bottleSplashed) this.checkBottleHitEndboss(this.endboss, bottle);
         });
         this.throwableObjects = this.throwableObjects.filter((bottle) => !bottle.throwBottleRemoved);
-        if (this.throwableObjects.length === 0 || this.throwableObjects.every((b) => b.bottleSplashed)) {
-            this.isThrowing = false;
-        }
     }
 
     /**
